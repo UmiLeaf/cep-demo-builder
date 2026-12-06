@@ -19,3 +19,158 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+================================================================================
+SUPPLEMENTAL LICENSE SCOPE, THIRD-PARTY EXCLUSIONS, AND LEGAL NOTICES
+================================================================================
+
+1. SCOPE OF THE MIT LICENSE GRANT (ORIGINAL BUILDER CODE)
+--------------------------------------------------------------------------------
+The MIT License above applies ONLY to the original build automation scripts,
+workflow definitions, bundle configuration, original UI artwork, documentation,
+and original iOS compatibility shims authored for this repository, specifically:
+
+  - .github/workflows/build-ipa.yml
+  - scripts/build_ios_macos.sh
+  - scripts/download_demo_zip.py
+  - scripts/generate_encrypted_pack.py
+  - scripts/patch_macho_and_headers.py
+  - scripts/prepare_ios_assets.py
+  - scripts/verify_demo_integrity.py
+  - native/Info.plist
+  - native/trampoline_overrides/Info.plist
+  - native/trampoline_overrides/Classes/iOSHapticsBridge.mm
+  - native/trampoline_overrides/Classes/UnityShims.cpp
+  - native/trampoline_overrides/Classes/Win32ToPosix_Compat.cpp
+  - native/trampoline_overrides/Classes/Il2CppOptions.cpp
+  - native/trampoline_overrides/Classes/RegisterFeatures.h
+  - native/trampoline_overrides/Classes/RegisterFeatures.cpp
+  - native/trampoline_overrides/Classes/UnityICallRegistration.cpp
+  - Custom crash-handling and bootstrap additions in:
+    native/trampoline_overrides/MainApp/main.mm
+  - docs/hud_v120_sheet.png
+  - README.md and .gitignore
+
+Original C# touch-control and mobile HUD additions distributed in compiled
+patch form inside patches/managed_ios_pack.enc are original compatibility logic
+by UmiLeaf only insofar as they are separable from underlying game assemblies;
+compiled or combined game assemblies remain subject to Section 2 below.
+
+
+2. EXPLICIT EXCLUSIONS (NOT COVERED BY THE MIT LICENSE)
+--------------------------------------------------------------------------------
+Nothing in the MIT License above grants any rights, license, or permission to
+use, copy, modify, or redistribute third-party intellectual property, game
+assets, engine runtimes, or combined build outputs:
+
+2.1. Casualties: Unknown / Casualties: Unknown Demo (Orsoniks)
+  - All underlying game design, world lore, characters, dialogues, item and
+    entity identifiers, game code structures, and trademarks remain the
+    exclusive property of Orsoniks (https://store.steampowered.com/app/4576490).
+  - Promotional banner artwork in docs/banner.png, in-game screenshots in
+    docs/screenshots/, and game-derived application icons in assets/AppIcons/
+    are NOT licensed under MIT.
+  - patches/ru-RU.json and patches/locale_mobile_overrides.json contain
+    mobile UI wording adjustments and a Demo-schema adaptation of the Russian
+    localization for Casualties: Unknown. Original narrative text and the
+    underlying Russian translation remain the property of Orsoniks and the
+    original game's Russian localization contributors.
+  - patches/managed_ios_pack.enc is an encrypted compatibility patch archive
+    containing mobile-adapted assemblies derived to interoperate strictly with
+    the official free Steam Demo (AppID 4576510). It is cryptographically bound
+    to SHA-256 digests of the 4 official Demo binaries, is non-functional without
+    user-supplied Demo files, and is excluded from the MIT license grant.
+
+2.2. Unity Technologies (Unity 2022.3.62f3 Runtime, Shaders, and Toolchain)
+  - native/UnityFramework/ headers and the Unity-derived trampoline overrides
+    native/trampoline_overrides/Classes/UnityAppController.mm,
+    native/trampoline_overrides/Classes/UI/UnityViewControllerBase+iOS.mm, and
+    native/trampoline_overrides/Classes/Unity/Filesystem.mm contain or modify
+    Unity Technologies source code and remain governed by Unity Technologies'
+    applicable license terms (Unity Terms of Service / Unity Companion License).
+  - patches/shaders_ios.bundle contains precompiled Metal donor shaders for
+    Unity URP 2D, TextMeshPro, and built-in shaders and remains subject to
+    Unity Technologies' license terms.
+  - Unity 2022.3.62f3 iOS Support fetched transiently from download.unity3d.com
+    during GitHub Actions or local builds is governed by Unity's own license
+    agreements.
+
+2.3. Generated Output Binaries (CEp Demo AOT 1.20.ipa)
+  - Any .ipa package, compiled ARM64 Mach-O binary, IL2CPP metadata, or
+    converted Data/ asset bundle produced using this repository combines game
+    data owned by Orsoniks, runtime libraries owned by Unity Technologies, and
+    user-supplied Demo files.
+  - The MIT License does NOT extend to any build artifact or .ipa output.
+  - Output builds may be used SOLELY for personal, non-commercial testing and
+    gameplay on hardware owned or controlled by the user who built them, and
+    MUST NOT be redistributed, resold, mirrored, or published as prebuilt IPAs.
+
+
+3. THIRD-PARTY OPEN-SOURCE DEPENDENCIES AND ATTRIBUTION
+--------------------------------------------------------------------------------
+- UnityPy (MIT License): Python asset serialization library installed at build
+  time via pip for shader/texture adaptation. Not bundled in this repository.
+- Pillow (Historical Permission Notice and Disclaimer / MIT-CMU): Python imaging
+  library installed at build time via pip for DXT/BCn to RGBA32 conversion.
+- Newtonsoft.Json (MIT License): Runtime JSON serialization assembly used by
+  the game's localization and persistence layers.
+- SteamRE/DepotDownloader (GNU General Public License v2.0): Optional external
+  command-line tool downloaded transiently on the CI runner ONLY when a user
+  explicitly selects source_mode=steam_qr. It is NOT bundled in this
+  repository, NOT linked into any output binary, and NOT redistributed herewith.
+- Localization Attribution: Full Russian localization support in
+  patches/ru-RU.json preserves credit to the original Russian localization
+  contributors of Casualties: Unknown, adapted by UmiLeaf to the Demo schema
+  and extended with Demo-exclusive string translations and mobile UI phrasing.
+
+
+4. TRADEMARKS, NON-AFFILIATION, AND NON-ENDORSEMENT
+--------------------------------------------------------------------------------
+This project (C:Ep Demo / cep-demo-builder) is an independent, unofficial,
+non-commercial compatibility builder. It is NOT affiliated with, endorsed by,
+sponsored by, funded by, or authorized by Orsoniks, Valve Corporation (Steam),
+Unity Technologies, or Apple Inc.
+
+"Casualties: Unknown", "Casualties: Unknown Demo", "Steam", "Unity", "Metal",
+"iOS", "iPhone", "iPad", and all related marks and logos belong to their
+respective trademark holders. References are solely for descriptive
+compatibility identification.
+
+
+5. PERMITTED SCOPE, ANTI-PIRACY CONSTRAINTS, AND USER RESPONSIBILITY
+--------------------------------------------------------------------------------
+- This builder is restricted strictly to the free official Casualties: Unknown
+  Demo (Steam AppID 4576510, 5 of 11 layers). scripts/verify_demo_integrity.py
+  explicitly rejects paid Full Game files (AppID 4576490), Steamworks DLLs,
+  crack emulators, and unauthorized loaders.
+- End users are solely responsible for:
+  (a) sourcing genuine, unmodified free Steam Demo files lawfully;
+  (b) ensuring any URL passed to demo_zip_url originates from a trustworthy,
+      non-malicious HTTPS host and contains no unauthorized content;
+  (c) providing their own iOS signing certificates/sideloading workflow and
+      complying with the Steam Subscriber Agreement, Apple developer/device
+      terms, and all applicable local laws; and
+  (d) any risk to devices, user data, saves, or CI runner quotas.
+- Supplementing the disclaimer in the MIT License above, to the maximum extent
+  permitted by applicable law, the Software and all accompanying scripts,
+  patches, and workflows are provided "AS IS" without warranty of any kind,
+  and UmiLeaf shall not be liable for any direct, indirect, incidental, special,
+  or consequential damages (including save loss, device instability, ban, or
+  third-party claims) arising out of use or misuse of this repository.
+
+
+6. RIGHTSHOLDER NOTICE AND TAKEDOWN PROCEDURE
+--------------------------------------------------------------------------------
+This repository intentionally excludes copyrighted PC game data assets,
+original Steam executables/DLLs, decompiled game C# source files, and prebuilt
+.ipa binaries.
+
+If you are a rightsholder (including Orsoniks, Unity Technologies, Valve
+Corporation, or localization contributors) and believe that any file, patch,
+localization entry, icon, or screenshot in this repository infringes your
+rights or should be removed, please open an issue at:
+
+  https://github.com/UmiLeaf/cep-demo-builder/issues
+
+or contact @UmiLeaf on GitHub. Identified materials will be reviewed and removed
+or replaced promptly in good faith.

@@ -3,7 +3,7 @@
 [![Build Status](https://github.com/UmiLeaf/cep-demo-builder/actions/workflows/build-ipa.yml/badge.svg)](https://github.com/UmiLeaf/cep-demo-builder/actions/workflows/build-ipa.yml)
 ![Version 1.20 (Build 40)](https://img.shields.io/badge/version-1.20_(build_40)-1C1F24?style=flat-square&labelColor=FF690B)
 ![AppID 4576510 Demo](https://img.shields.io/badge/Steam_Demo-AppID_4576510-1C1F24?style=flat-square)
-[![License: MIT](https://img.shields.io/badge/license-MIT-1C1F24?style=flat-square)](LICENSE)
+[![License: MIT (Builder Code)](https://img.shields.io/badge/license-MIT_(Builder_Code)-1C1F24?style=flat-square)](LICENSE)
 
 [Русский](#сборка-на-русском) | [English](#how-to-build)
 
@@ -147,5 +147,9 @@ Because the free Steam Demo (`AppID 4576510`) contains no Steam DRM (`steam_api6
 
 ## Credits & Legal
 
-*Casualties: Unknown* and *Casualties: Unknown Demo* along with original promotional artwork in `docs/banner.png` are created and owned by **Orsoniks**. Try the free demo or support the developer on [Steam](https://store.steampowered.com/app/4576490).
-All builder scripts, CI workflows, and native iOS shims in this repository are licensed under the [MIT License](LICENSE).
+- **Game IP & Assets**: *Casualties: Unknown*, *Casualties: Unknown Demo*, promotional artwork in `docs/banner.png`, screenshots in `docs/screenshots/`, and game-derived icons in `assets/AppIcons/` remain the property of **Orsoniks**. Try the free demo (`AppID 4576510`) or buy the full game (`AppID 4576490`) on [Steam](https://store.steampowered.com/app/4576490).
+- **Russian Localization**: `patches/ru-RU.json` builds on the work of the original Russian localization contributors for *Casualties: Unknown*, adapted to the Demo schema alongside Demo-specific keys and v1.20 mobile UI adjustments.
+- **Unity Toolchain & Shaders**: `native/UnityFramework/`, Unity-derived trampoline overrides (`UnityAppController.mm`, `UnityViewControllerBase+iOS.mm`, `Filesystem.mm`), `patches/shaders_ios.bundle`, and runtime binaries fetched during builds belong to **Unity Technologies** and are governed by Unity's license terms.
+- **Builder Scripts & Workflows (MIT)**: Original build scripts, GitHub Actions workflow, plist configuration, `docs/hud_v120_sheet.png`, and custom native compatibility shims (`iOSHapticsBridge.mm`, `UnityShims.cpp`, `Win32ToPosix_Compat.cpp`, bootstrap/crash logging in `MainApp/main.mm`) are licensed under the **MIT License** strictly as scoped in [LICENSE](LICENSE).
+- **No Redistribution of Built IPAs**: Generated `CEp Demo AOT 1.20.ipa` artifacts combine user-supplied game assets and Unity runtime code; they are **NOT** covered by MIT, are solely for personal non-commercial testing on your own device, and must not be redistributed or published.
+- **Non-Affiliation & Rightsholder Requests**: Independent community tool, not affiliated with or endorsed by Orsoniks, Valve Corporation, Unity Technologies, or Apple Inc. For rightsholder notices or takedown requests, see Section 6 of [LICENSE](LICENSE) or open a GitHub issue.
