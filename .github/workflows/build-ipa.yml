@@ -1,0 +1,129 @@
+name: Build C:Ep Demo (Casualties Unknown Demo iOS AOT)
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_mode:
+        description: "How to supply official Casualties: Unknown Demo (AppID 4576510) files"
+        required: true
+        type: choice
+        default: "zip_url"
+        options:
+          - zip_url
+          - steam_qr
+      demo_zip_url:
+        description: "Direct HTTPS or GoFile / Pixeldrain / Dropbox / Google Drive link to your zipped Steam Demo folder (required when source_mode=zip_url)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios-demo-ipa:
+    name: Build Unsigned C:Ep Demo iOS AOT IPA (macOS ARM64)
+    runs-on: macos-15
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12 & install asset tools
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python dependencies (UnityPy, Pillow)
+        run: python3 -m pip install --upgrade pip && python3 -m pip install "UnityPy>=1.20" "Pillow>=10.0"
+
+      - name: Cache Unity 2022.3.62f3 iOS Support
+        id: cache-unity-ios
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/ios_support
+          key: unity-ios-support-2022.3.62f3-v1
+
+      - name: Download & extract Unity 2022.3.62f3 iOS Support
+        if: steps.cache-unity-ios.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          UNITY_URL="https://download.unity3d.com/download_unity/96770f904ca7/LinuxEditorTargetInstaller/UnitySetup-iOS-Support-for-Editor-2022.3.62f3.tar.xz"
+          curl -fL --retry 3 --retry-delay 5 -o "$RUNNER_TEMP/unity_ios.tar.xz" "$UNITY_URL"
+          rm -rf "$RUNNER_TEMP/ios_support"
+          mkdir -p "$RUNNER_TEMP/ios_support"
+          tar -xJf "$RUNNER_TEMP/unity_ios.tar.xz" \
+            -C "$RUNNER_TEMP/ios_support" \
+            --strip-components=5 \
+            ./Editor/Data/PlaybackEngines/iOSSupport
+          rm -f "$RUNNER_TEMP/unity_ios.tar.xz"
+          ls -la "$RUNNER_TEMP/ios_support/Trampoline/Libraries/libiPhone-lib.a" \
+                 "$RUNNER_TEMP/ios_support/il2cpp/build/deploy_arm64/il2cpp"
+
+      - name: Fetch Casualties Unknown Demo from ZIP URL (no Steam login)
+        if: inputs.source_mode == 'zip_url'
+        env:
+          DEMO_ZIP_URL: ${{ inputs.demo_zip_url }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DEMO_ZIP_URL:-}" ]; then
+            echo "ERROR: source_mode=zip_url requires a non-empty demo_zip_url input." >&2
+            exit 1
+          fi
+          python3 scripts/download_demo_zip.py \
+            --url "$DEMO_ZIP_URL" \
+            --out-dir "$RUNNER_TEMP/demo_extract" \
+            --root-file "$RUNNER_TEMP/demo_root.txt"
+          DEMO_DIR="$(cat "$RUNNER_TEMP/demo_root.txt")"
+          echo "DEMO_DIR=$DEMO_DIR" >> "$GITHUB_ENV"
+
+      - name: Fetch Casualties Unknown Demo via Steam QR (AppID 4576510)
+        if: inputs.source_mode == 'steam_qr'
+        run: |
+          set -euo pipefail
+          DD_URL="https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-macos-arm64.zip"
+          rm -rf "$RUNNER_TEMP/depot_dl" "$RUNNER_TEMP/steam_demo"
+          mkdir -p "$RUNNER_TEMP/depot_dl" "$RUNNER_TEMP/steam_demo"
+          curl -fL --retry 3 -o "$RUNNER_TEMP/depot_dl/dd.zip" "$DD_URL"
+          unzip -q -o "$RUNNER_TEMP/depot_dl/dd.zip" -d "$RUNNER_TEMP/depot_dl"
+          DD_BIN="$(find "$RUNNER_TEMP/depot_dl" -name "DepotDownloader" -type f | head -n 1)"
+          if [ -z "$DD_BIN" ]; then
+            echo "ERROR: DepotDownloader binary not found after unzip." >&2
+            exit 1
+          fi
+          xattr -cr "$RUNNER_TEMP/depot_dl" 2>/dev/null || true
+          chmod +x "$DD_BIN"
+
+          echo "Open Steam Mobile App -> Scan QR Code shown below in live logs (AppID 4576510)."
+          script -q /dev/null "$DD_BIN" \
+            -app 4576510 \
+            -os windows \
+            -osarch 64 \
+            -dir "$RUNNER_TEMP/steam_demo" \
+            -qr </dev/null
+          echo "DEMO_DIR=$RUNNER_TEMP/steam_demo" >> "$GITHUB_ENV"
+
+      - name: Verify Demo Integrity & Build C:Ep Demo iOS AOT IPA
+        run: |
+          set -euo pipefail
+          chmod +x scripts/build_ios_macos.sh
+          bash scripts/build_ios_macos.sh \
+            --pc-dir "$DEMO_DIR" \
+            --ios-support "$RUNNER_TEMP/ios_support" \
+            --work-dir "$RUNNER_TEMP/build_work" \
+            --out-ipa "$GITHUB_WORKSPACE/CEp Demo AOT 1.20.ipa"
+
+      - name: Upload Unsigned C:Ep Demo iOS IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CEp-Demo-AOT-1.20-iOS-Unsigned
+          path: CEp Demo AOT 1.20.ipa
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Cleanup downloaded Demo files & intermediate build artifacts
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/demo_extract" "$RUNNER_TEMP/steam_demo" "$RUNNER_TEMP/build_work" "$RUNNER_TEMP/depot_dl"
+          rm -f "$RUNNER_TEMP/demo_root.txt" "$GITHUB_WORKSPACE/CEp Demo AOT 1.20.ipa"
